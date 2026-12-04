@@ -25,34 +25,20 @@ Responses Y and y are considered positive, all others - negative.
 If the user agrees, create a file in the current directory containing the information that had been outputted. The file name must looks like: DD_MM_YY_HH_MM_SS.status (The time in the file name must indicate when the data was saved).'
 
 
-print_information() {
-    # System's ID
-    echo "HOSTNAME = $(hostname)"
-    echo "TIMEZONE = $(timedatectl show -p Timezone --value) UTC $(date +%:::z | sed 's/0\([0-9]\)/\1/')"
-    echo "USER = $(whoami)"
-    source /etc/os-release
-    echo "OS = $PRETTY_NAME"
-    echo "DATE = $(date +"%d %B %Y %T")"
-    echo "UPTIME =$(uptime -p | sed 's/up//' | sed 's/,//g')"
-    echo "UPTIME_SEC = $(awk '{print int($1)}' /proc/uptime)"
+#!/bin/bash
 
-    # Network information
-    IP_CIDR=$(ip -br a | awk '$1 != "lo" && $2 == "UP" {print $3; exit}')
-    IP_ADDRESS=$(echo "$IP_CIDR" | cut -d/ -f1)
-    echo "IP = $IP_ADDRESS"
-    echo "MASK = $(ipcalc "$IP_CIDR" | awk '/Netmask/ {print $2}')"
-    echo "GATEWAY = $(ip route | grep "default via" | awk '{print $3}')"
+source "$(dirname "$0")/info.sh"
 
-    # RAM storage information
-    echo "RAM_TOTAL = $(free | awk '/Mem:/ {printf "%.3f GB", $2/1024/1024}')"
-    echo "RAM_USED = $(free | awk '/Mem:/ {printf "%.3f GB", $3/1024/1024}')"
-    echo "RAM_FREE = $(free | awk '/Mem:/ {printf "%.3f GB", $4/1024/1024}')"
+# Message: if "ipcalc" is not installed
+if ! command -v ipcalc > /dev/null; then
+    echo "ERROR: ipcalc is not installed. Run: sudo apt install ipcalc"
+    exit 1
+fi
 
-    # Root storage information
-    echo "SPACE_ROOT = $(df / | awk 'NR==2 {printf "%.2f MB", $2/1024}')"
-    echo "SPACE_ROOT_USED = $(df / | awk 'NR==2 {printf "%.2f MB", $3/1024}')"
-    echo "SPACE_ROOT_FREE = $(df / | awk 'NR==2 {printf "%.2f MB", $4/1024}')"
-}
+if [[ $# -ne 0 ]]; then
+    echo "ERROR: The script runs without parameters."
+    exit 1
+fi
 
 OUTPUT=$(print_information)
 echo "$OUTPUT"
