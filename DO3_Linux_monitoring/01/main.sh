@@ -12,9 +12,14 @@ if [[ $# -ne 1 ]]; then
     exit 1
 fi
 
+if [[ -z "$1" ]]; then
+    echo "ERROR: Parameter should not be empty."
+    exit 1
+fi
+
 if is_number "$1"; then
     echo "ERROR: Parameter should not be a number."
     exit 1
 fi
 
-echo "$1"
+printf '%s\n' "$1"

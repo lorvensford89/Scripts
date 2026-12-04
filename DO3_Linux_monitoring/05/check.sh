@@ -20,7 +20,7 @@ check_parameters() {
         error_exit "The parameter must end with '/'"
     fi
 
-    The parameter is an absolute or relative path to a directory.
+    # The parameter is an absolute or relative path to a directory.
     if [[ ! -d "$1" ]]; then
         error_exit "Directory \"$1\" does not exist."
     fi

@@ -1,4 +1,4 @@
-#/bin/bash
+#!/bin/bash
 
 # Background colors
 BG_WHITE="\033[47m"

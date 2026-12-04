@@ -1,5 +1,4 @@
 #!/bin/bash
-START_TIME=$(date +%s.%N)
 
 : 'Write a bash script. The script is run with a single parameter.
 The parameter is an absolute or relative path to a directory. 
@@ -16,8 +15,6 @@ The script must output the following information about the directory specified i
     - Top 10 executable files with largest size in descending order (path, size and hash)
     - Execution time of the script'
 
-
-#!/bin/bash
 
 # The script is run with a single parameter.
 # The parameter is an absolute or relative path to a directory.

@@ -8,7 +8,7 @@ print_information() {
     source /etc/os-release
     echo "OS = $PRETTY_NAME"
     echo "DATE = $(date +"%d %B %Y %T")"
-    echo "UPTIME =$(uptime -p | sed 's/up//' | sed 's/,//g')"
+    echo "UPTIME = $(uptime -p | sed 's/up //' | sed 's/,//g')"
     echo "UPTIME_SEC = $(awk '{print int($1)}' /proc/uptime)"
 
     # Network information

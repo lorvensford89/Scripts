@@ -25,8 +25,6 @@ Responses Y and y are considered positive, all others - negative.
 If the user agrees, create a file in the current directory containing the information that had been outputted. The file name must looks like: DD_MM_YY_HH_MM_SS.status (The time in the file name must indicate when the data was saved).'
 
 
-#!/bin/bash
-
 source "$(dirname "$0")/info.sh"
 
 # Message: if "ipcalc" is not installed
