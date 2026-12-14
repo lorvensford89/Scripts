@@ -24,13 +24,28 @@ Make a log file with data on all created folders and files (full path, creation 
 
 source "$(dirname "$0")/validation.sh"
 
+# Extract file name and extension letters.
+FILE_LETTERS="${5%%.*}"
+EXTENSION="${5#*.}"
+
+# Convert file size from KB to an integer.
+SIZE=$((10#${6%[kK][bB]}))
+
+# Current date.
+DATE=$(date +%d%m%y)
+
+# Log file.
+LOG_FILE="$(dirname "$0")/creation.log"
+: > "$LOG_FILE"
+
+# Generate folder and file names.
 generate_name() {
     local letters="$1"
     local counter="$2"
     local name="$letters"
     local last_letter="${letters: -1}"
 
-    # Ensure minimum length of four(4) characters
+    # Ensure minimum length of four characters.
     while (( ${#name} < 4 )); do
         name+="$last_letter"
     done
@@ -44,24 +59,71 @@ generate_name() {
     echo "$name"
 }
 
-FILE_LETTERS="${5%%.*}"
-EXTENSION="${5#*.}"
+# Check available disk space on the root partition.
+check_disk_space() {
+    local required_kb="$1"
+    local available_kb
 
-DATE=$(date +%d%m%y)
+    available_kb=$(df -Pk / | awk 'NR == 2 {print $4}')
+
+    if (( available_kb - required_kb < 1048576 )); then
+        echo "ERROR: Less than 1GB of free space would remain."
+        exit 1
+    fi
+}
+
+# Write information to the log.
+write_log() {
+    local path="$1"
+    local size="$2"
+    local creation_date
+
+    creation_date=$(date '+%d-%m-%Y %H:%M:%S')
+
+    echo "$path | $creation_date | $size bytes" >> "$LOG_FILE"
+}
+
+# Create folders and files.
 for ((i = 0; i < $2; i++)); do
+
+    check_disk_space 0
+
     NAME=$(generate_name "$3" "$i")
     FOLDER="${NAME}_${DATE}"
-    mkdir "$1/$FOLDER"
 
+    if ! mkdir "$1/$FOLDER"; then
+        echo "ERROR: Could not create folder $1/$FOLDER." >&2
+        exit 1
+    fi
+
+    echo "Created folder: $1/$FOLDER"
+
+    # Create files inside the folder.
     for ((j = 0; j < $4; j++)); do
+
+        check_disk_space "$SIZE"
+
         FILE_NAME=$(generate_name "$FILE_LETTERS" "$j")
         FILE_NAME="${FILE_NAME}_${DATE}.${EXTENSION}"
 
-        dd if=/dev/zero of="$1/$FOLDER/$FILE_NAME" bs=1K count="$SIZE" status=none
+        dd if=/dev/zero \
+            of="$1/$FOLDER/$FILE_NAME" \
+            bs=1K count="$SIZE" status=none
 
-        echo "Created: $1/$FOLDER/$FILE_NAME"
+        echo "Created file: $1/$FOLDER/$FILE_NAME"
+
+        FILE_SIZE=$(stat -c %s "$1/$FOLDER/$FILE_NAME")
+
+        write_log "$1/$FOLDER/$FILE_NAME" "$FILE_SIZE"
+
     done
 
-    echo "Created: $1/$FOLDER"
+    # Log folder information after creating its files.
+    FOLDER_SIZE=$(du -sb "$1/$FOLDER" | awk '{print $1}')
+
+    write_log "$1/$FOLDER" "$FOLDER_SIZE"
+
 done
 
+echo "All operations completed successfully."
+echo "Log file: $LOG_FILE"
