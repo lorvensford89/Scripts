@@ -24,4 +24,30 @@ Make a log file with data on all created folders and files (full path, creation 
 
 source "$(dirname "$0")/validation.sh"
 
-echo "I am about to start"
+generate_name() {
+    local letters="$1"
+    local extra="$2"
+    local last_letter="${letters: -1}"
+
+    local name="$letters"
+
+    # Ensure the name contains at least four(4) characters
+    while (( ${#name} < 4 )); do
+        name+="$last_letter"
+    done
+
+    # Add extra repetitions to generate different names
+    local i
+    for ((i = 0; i < extra; i++)); do
+        name+="$last_letter"
+    done
+
+    echo "$name"
+}
+
+generate_name "abc" 0
+generate_name "abc" 1
+generate_name "abc" 2
+generate_name "abc" 3
+
+# echo "I am about to start"
