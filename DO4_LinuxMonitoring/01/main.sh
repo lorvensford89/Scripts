@@ -58,7 +58,7 @@ fi
 
 
 # Parameter 5 — the list of English alphabet letters used in the file name and extension (no more than 7 characters for the name, no more than 3 characters for the extension).
-if ! [[ "$5" =~ ^[a-zA-Z]{1,7}\.[a-zA-z]{1,3}$ ]]; then
+if ! [[ "$5" =~ ^[a-zA-Z]{1,7}\.[a-zA-Z]{1,3}$ ]]; then
     echo "ERROR: Parameter 5(\"$5\") must have a filename (1-7 letters) and extension (1-3 letters)."
     exit 1
 fi
