@@ -44,6 +44,8 @@ generate_name() {
     echo "$name"
 }
 
+FILE_LETTERS="${5%%.*}"
+EXTENSION="${5#*.}"
 
 DATE=$(date +%d%m%y)
 for ((i = 0; i < $2; i++)); do
@@ -51,7 +53,15 @@ for ((i = 0; i < $2; i++)); do
     FOLDER="${NAME}_${DATE}"
     mkdir "$1/$FOLDER"
 
+    for ((j = 0; j < $4; j++)); do
+        FILE_NAME=$(generate_name "$FILE_LETTERS" "$j")
+        FILE_NAME="${FILE_NAME}_${DATE}.${EXTENSION}"
+
+        dd if=/dev/zero of="$1/$FOLDER/$FILE_NAME" bs=1K count="$SIZE" status=none
+
+        echo "Created: $1/$FOLDER/$FILE_NAME"
+    done
+
     echo "Created: $1/$FOLDER"
 done
 
-# echo "I am about to start"
