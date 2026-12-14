@@ -22,6 +22,6 @@ When the script runs in the location specified in parameter 1, the folders and f
 
 Make a log file with data on all created folders and files (full path, creation date, file size).'
 
-source ./validation.sh
+source "$(dirname "$0")/validation.sh"
 
 echo "I am about to start"
