@@ -26,28 +26,32 @@ source "$(dirname "$0")/validation.sh"
 
 generate_name() {
     local letters="$1"
-    local extra="$2"
+    local counter="$2"
+    local name="$letters"
     local last_letter="${letters: -1}"
 
-    local name="$letters"
-
-    # Ensure the name contains at least four(4) characters
+    # Ensure minimum length of four(4) characters
     while (( ${#name} < 4 )); do
         name+="$last_letter"
     done
 
-    # Add extra repetitions to generate different names
+    # Generate a different name for each iteration.
     local i
-    for ((i = 0; i < extra; i++)); do
+    for ((i = 0; i < counter; i++)); do
         name+="$last_letter"
     done
 
     echo "$name"
 }
 
-generate_name "abc" 0
-generate_name "abc" 1
-generate_name "abc" 2
-generate_name "abc" 3
+
+DATE=$(date +%d%m%y)
+for ((i = 0; i < $2; i++)); do
+    NAME=$(generate_name "$3" "$i")
+    FOLDER="${NAME}_${DATE}"
+    mkdir "$1/$FOLDER"
+
+    echo "Created: $1/$FOLDER"
+done
 
 # echo "I am about to start"
